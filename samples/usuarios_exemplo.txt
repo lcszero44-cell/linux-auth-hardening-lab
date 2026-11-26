@@ -1,0 +1,4 @@
+admin
+operador
+suporte
+auditor
