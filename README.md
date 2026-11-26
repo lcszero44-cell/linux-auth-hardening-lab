@@ -1,35 +1,37 @@
-# Linux Authentication & Network Hardening Lab
+# 🛡️ Auditoria de Credenciais & Hardening de Serviços Linux (Kali Linux & Medusa Lab)
 
-Repositório de documentação técnica e estudos em Python voltado para boas práticas de segurança, autenticação e endurecimento (*hardening*) de servidores Linux.
+![Kali Linux](https://img.shields.io/badge/Kali_Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux_Administration-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Python](https://img.shields.io/badge/Python_Defense_Demo-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Security](https://img.shields.io/badge/Blue_Team_%26_Hardening-0284C7?style=for-the-badge&logo=securityscorecard&logoColor=white)
 
-## Estrutura do Projeto
+> **Aviso Ético (Disclaimer):** Todo o conteúdo, comandos e scripts deste repositório foram desenvolvidos exclusivamente para fins educacionais em ambiente controlado de laboratório isolado (máquinas virtuais em rede *Host-Only*), seguindo as boas práticas de Ethical Hacking e Defesa Cibernética.
 
-```text
-Linux-Auth-Hardening-Lab/
-├── README.md
-├── docs/
-│   └── BEST_PRACTICES.md          # Guia de boas práticas para servidores Linux
-├── scripts/
-│   └── rate_limiter_demo.py       # Simulação de controle de taxa e bloqueio de login
-└── samples/
-    ├── usuarios_exemplo.txt       # Nomes de usuários fictícios para estudo
-    └── senhas_fracas_exemplo.txt  # Exemplos didáticos de senhas fracas
-```
+---
 
-## Conteúdo
+## 📌 Visão Geral do Projeto
 
-- **Documentação Técnica ([`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md)):** aborda o uso de chaves SSH, substituição de FTP por SFTP, atualização e restrição de protocolos SMB (SMBv2/SMBv3) e adoção de autenticação em dois fatores (2FA).
-- **Simulação de Rate Limiting ([`scripts/rate_limiter_demo.py`](scripts/rate_limiter_demo.py)):** script em Python utilizando apenas módulos da biblioteca padrão (`time` e `collections`) para demonstrar o bloqueio temporário de acesso após 3 tentativas incorretas consecutivas.
-- **Arquivos de Exemplo (`samples/`):** listas curtas e puramente didáticas ilustrando nomes de usuários comuns e padrões de senhas fracas que devem ser evitados em ambientes reais.
+Este repositório documenta a implementação prática de um laboratório de auditoria de credenciais e análise de superfície de ataque utilizando **Kali Linux** e a ferramenta **Medusa** contra serviços propositalmente vulneráveis (**Metasploitable 2** e **DVWA**), além de apresentar um simulador defensivo em Python (`scripts/rate_limiter_demo.py`) e um guia completo de remediação (`docs/BEST_PRACTICES.md`).
 
-## Como Executar o Script de Demonstração
+### Objetivos Técnicos Alcançados
+* Configuração de topologia de rede isolada (*VirtualBox Host-Only*) entre estação de auditoria e servidor alvo;
+* Mapeamento de portas e identificação de versões de serviços com **Nmap**;
+* Execução controlada de testes de autenticação paralela com **Medusa** nos protocolos **FTP**, **HTTP (Formulário Web DVWA)** e **SMB** (*Password Spraying*);
+* Validação pós-auditoria de acesso a compartilhamentos via **`smbclient`**;
+* Análise crítica sobre controles defensivos modernos (WAF, tokens anti-CSRF, Rate Limiting, Account Lockout e MFA).
 
-Requer Python 3.8 ou superior:
+---
 
-```bash
-python scripts/rate_limiter_demo.py
-```
+## 🏗️ Arquitetura do Laboratório (Rede Isolada)
 
-## Aviso Educacional
-
-Todo o material presente neste repositório tem finalidade exclusivamente educacional e defensiva, destinado ao estudo de mecanismos de proteção e configuração segura de ambientes Linux.
+```mermaid
+flowchart LR
+    subgraph VirtualBox["VirtualBox Host-Only Network (192.168.56.0/24)"]
+        Kali["🐉 Kali Linux (Auditoria)<br/>IP: 192.168.56.101<br/>Nmap • Medusa • smbclient"]
+        Target["🎯 Metasploitable 2 / DVWA<br/>IP: 192.168.56.102<br/>FTP (21) • HTTP (80) • SMB (139/445)"]
+        
+        Kali -->|"1. Reconhecimento (Nmap)"| Target
+        Kali -->|"2. Auditoria FTP (Porta 21)"| Target
+        Kali -->|"3. Formulário Web DVWA (Porta 80)"| Target
+        Kali -->|"4. Password Spraying SMB (Porta 445)"| Target
+    end
